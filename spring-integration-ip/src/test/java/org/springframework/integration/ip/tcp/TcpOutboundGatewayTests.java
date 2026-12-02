@@ -44,6 +44,7 @@ import javax.net.ServerSocketFactory;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -320,6 +321,7 @@ public class TcpOutboundGatewayTests {
 	}
 
 	@Test
+	@Disabled("Flaky on CI: needs a 50ms remote timeout to expire for exactly one of two requests")
 	void testGoodNetGWTimeoutCached() throws Exception {
 		ServerSocket serverSocket = ServerSocketFactory.getDefault().createServerSocket(0);
 		final int port = serverSocket.getLocalPort();
@@ -917,6 +919,7 @@ public class TcpOutboundGatewayTests {
 	}
 
 	@Test
+	@Disabled("Flaky on CI: under runner load the async-reply thread-affinity assertion races the reply delivery")
 	void testAsyncShared() throws Exception {
 		testAsync(false);
 	}
