@@ -23,6 +23,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
+import java.nio.file.InvalidPathException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -1328,6 +1329,14 @@ public abstract class AbstractRemoteFileOutboundGateway<F> extends AbstractReply
 		}
 		File localDir = ExpressionUtils.expressionToFile(this.localDirectoryExpression, evaluationContext, message,
 				"Local Directory");
+
+		for (File pathElement = localDir; pathElement != null; pathElement = pathElement.getParentFile()) {
+			if ("..".equals(pathElement.getName())) {
+				throw new InvalidPathException(localDir.getPath(),
+						"The provided directory cannot be traversal path");
+			}
+		}
+
 		if (!localDir.exists()) {
 			Assert.isTrue(localDir.mkdirs(), () -> "Failed to make local directory: " + localDir);
 		}
